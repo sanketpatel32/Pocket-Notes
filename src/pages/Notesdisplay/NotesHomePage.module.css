@@ -19,7 +19,8 @@ p {
   font-size: 1rem;
 }
 .frontLogo{
-  height: 50vh;
+  max-width: 100%;
+  max-height: 50vh;
 }
 .lock{
   height:2vh;

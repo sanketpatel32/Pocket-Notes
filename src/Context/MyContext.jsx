@@ -1,10 +1,17 @@
-import { createContext,useEffect,useState } from "react";
-const NotesContext = createContext();
-const NOTES_KEY = "Notes";
+import { useEffect, useState } from "react";
+import PropTypes from "prop-types";
+import { NotesContext } from "./NotesContext";
+import { GROUPS, readList } from "../storage";
+
 function NotesProvider({ children }) {
-  const [notes, setNotes] = useState(
-    JSON.parse(localStorage.getItem(NOTES_KEY)) || []
-  );
+  const [notes, setNotes] = useState(() => {
+    try {
+      return readList(GROUPS);
+    } catch {
+      return null;
+    }
+  });
+  const [drafts, setDrafts] = useState({});
   // Selected options
   const [selected, setSelected] = useState("");
   // For Mobile Display
@@ -15,7 +22,7 @@ function NotesProvider({ children }) {
   useEffect(() => {
     // This function updates the state variable `isMobile` based on the window's inner width
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 600);
+      setIsMobile(window.innerWidth <= 600);
     };
   
     // We add an event listener to the window object for the 'resize' event and call `handleResize` whenever the event occurs.
@@ -30,16 +37,17 @@ function NotesProvider({ children }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (notes.length > 0)
-      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-  }, [notes]);
+  if (!notes) {
+    return <p role="alert">Cannot read your saved groups. Check browser storage or restore a backup, then reload. Nothing was overwritten.</p>;
+  }
 
   return (
     <NotesContext.Provider
       value={{
         notes,
         setNotes,
+        drafts,
+        setDrafts,
         selected,
         setSelected,
         isMobile,
@@ -52,4 +60,4 @@ function NotesProvider({ children }) {
   );
 }
 export default NotesProvider;
-export { NotesContext, NOTES_KEY };
+NotesProvider.propTypes = { children: PropTypes.node.isRequired };

@@ -4,6 +4,7 @@
   text-align: center;
   justify-content: center;
   width: 25%;
+  flex-shrink: 0;
 }
 
 .heading{
@@ -29,7 +30,10 @@
   scrollbar-width: none;
   max-height: 100%;
 }
+.group { display: block; width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .additionSymbol {
+  border: 0;
+  flex-shrink: 0;
   margin: 5px;
   display: flex;
   justify-content: center;

@@ -1,6 +1,6 @@
 .container {
   display: flex;
-  justify-self: flex-start;
+  height: 100%;
   flex-flow: column;
   width: 100%;
 }
@@ -24,14 +24,12 @@
   width: 2.5rem;
 }
 .content {
-  max-height: 60vh;
+  flex: 1;
   overflow-y: scroll;
 }
 .Notes {
   display: flex;
-  width: 80vw;
-  position: fixed;
-  bottom: 0;
+  width: 100%;
 }
 
 @media only screen and (max-width: 600px) {

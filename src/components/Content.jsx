@@ -1,4 +1,4 @@
-import React from 'react'
+import PropTypes from "prop-types";
 import styles from './Content.module.css'
 const Content = ({note}) => {
     return (
@@ -15,3 +15,5 @@ const Content = ({note}) => {
 }
 
 export default Content
+
+Content.propTypes = { note: PropTypes.shape({ text: PropTypes.string, date: PropTypes.string, time: PropTypes.string }).isRequired };

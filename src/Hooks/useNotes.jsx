@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { NotesContext } from "../Context/MyContext";
+import { NotesContext } from "../Context/NotesContext";
 
 function useNotes() {
   const context = useContext(NotesContext);

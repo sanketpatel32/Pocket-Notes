@@ -1,8 +1,20 @@
-# React + Vite
+# Pocket Notes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Organize notes into color-coded groups in one browser. Choose **Create group**, give it a name and select the new group. Press Enter or use **Save note** to save. Shift+Enter inserts a line break.
 
-Currently, two official plugins are available:
+## Where notes live
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Notes are stored as plain text in local storage for the current browser profile and origin. There is no account, encryption or cross-device sync. Changing the port, domain or protocol opens a different set of notes. Clearing site data deletes saved notes.
+
+Switching groups keeps each draft in memory until you save or reload. If a write fails, copy the draft before closing the tab. If a saved list cannot be read, the app leaves it untouched. Back up the original site data before trying to repair it. The group list uses the key **Notes**, and each group ID holds its own list of notes.
+
+## Run locally
+
+Use Node.js 24 and npm. Run the following commands from this directory.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. To verify a change, run `npm test`, `npm run lint` and `npm run build`. Use `npm run preview` to check the production bundle. The preview normally uses a different port from the development server.

@@ -1,15 +1,17 @@
-import { useState, useEffect } from "react";
+import PropTypes from "prop-types";
+import { useState } from "react";
+import { appendItem } from "../../storage";
 import styles from './Notes.module.css'
 import useNotes from '../../Hooks/useNotes';
 import send from '../../assets/sendIcon.png'
 const Notes = ({ setNotesData }) => {
-    const { selected } = useNotes();
-    const [notesText, setNotesText] = useState("");
+    const { selected, drafts, setDrafts } = useNotes();
+    const [error, setError] = useState("");
+    const notesText = drafts[selected] ?? "";
+    const setNotesText = text => setDrafts(old => ({ ...old, [selected]: text }));
 
-
-    const handelSaveNotes = (e) => {
-
-      const note = JSON.parse(localStorage.getItem(selected)) || [];
+    const saveNote = () => {
+      if (!notesText.trim()) return;
       const data = {
         text: notesText,
         date: new Date().toLocaleDateString("en-GB", {
@@ -22,42 +24,43 @@ const Notes = ({ setNotesData }) => {
           minute: "2-digit",
         }),
       };
-      note.push(data);
-      localStorage.setItem(selected, JSON.stringify(note));
-      setNotesText("");
-      setNotesData(note);
-    };
-    const handelEnterKey = (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handelSaveNotes();
+      try {
+        setNotesData(appendItem(selected, data));
+        setNotesText("");
+        setError("");
+      } catch {
+        setError("Could not save. Copy your draft before closing and check browser storage.");
       }
     };
-    const handelChange = (e) => {
-      setNotesText(e.target.value);
+
+    const handleEnter = event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        saveNote();
+      }
     };
 
     return (
-        <div className={styles.input}>
-            <div className={styles.form}>
-                <textarea
-                    required
-                    className={styles.textarea}
-                    placeholder="Enter Your Text Here..."
-                    autoFocus
-                    value={notesText}
-                    onChange={(e) => handelChange(e)}
-                    onKeyDown={(e) => handelEnterKey(e)}
-                />
-                <button className={styles.btn} onClick={() => handelSaveNotes()} >
-                  {
-                    notesText === "" ? <></>:
-                    <img src={send} alt="send icon" />
-                  }
-                </button>
-            </div>
+      <div className={styles.input}>
+        {error && <p role="alert">{error}</p>}
+        <div className={styles.form}>
+          <textarea
+            aria-label="New note"
+            className={styles.textarea}
+            placeholder="Enter your note here..."
+            autoFocus
+            value={notesText}
+            onChange={event => setNotesText(event.target.value)}
+            onKeyDown={handleEnter}
+          />
+          <button className={styles.btn} aria-label="Save note" disabled={!notesText.trim()} onClick={saveNote}>
+            <img src={send} alt="" />
+          </button>
         </div>
+      </div>
     );
 };
 
 export default Notes;
+
+Notes.propTypes = { setNotesData: PropTypes.func.isRequired };

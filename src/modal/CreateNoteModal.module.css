@@ -1,11 +1,10 @@
 .modal {
   position: fixed;
-  top: 50%;
-  left: 50%;
+  border: 0;
+  max-width: 95vw;
   min-width: 50vw;
   height: fit-content;
   background-color: #fff;
-  transform: translate(-50%, -50%);
   display: flex;
   padding: 2vw;
   flex-direction: column;
@@ -13,7 +12,7 @@
   border-radius: 5px;
 }
 
-.overlay {
+.modal::backdrop {
   height: 100%;
   width: 100%;
   position: fixed;
@@ -55,6 +54,8 @@
 }
 .color ul {
   list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-evenly;
   gap: 1rem;
@@ -67,7 +68,7 @@
   font-size: 1.6rem;
   padding: 0.5rem 0;
   border-radius: 1rem;
-  width: 20%;
+  min-width: 7rem;
   align-self: flex-end;
   cursor: pointer;
 }
@@ -82,11 +83,12 @@
   .modal label {
     font-size: 1.4rem;
   }
+  .groupname, .color { flex-direction: column; }
   .groupname label {
     margin-right: 1rem;
   }
   .groupname input {
-    width: 65%;
+    width: 100%;
     font-size: 1.5rem;
   }
   .groupname input::placeholder {
@@ -103,3 +105,4 @@
     width: 40%;
   }
 }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }

@@ -1,4 +1,6 @@
+import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
+import { GROUPS, appendItem } from "../storage";
 import { v4 } from "uuid";
 import styles from "./CreateNoteModal.module.css";
 import useNotes from "../Hooks/useNotes";
@@ -13,8 +15,9 @@ const colorList = [
   "#6691FF",
 ];
 function CreateNoteModal({ setModalIsOpen }) {
-  const [selectedColor, setSelectedColor] = useState("#0047ff");
+  const [selectedColor, setSelectedColor] = useState("#0047FF");
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
   const { setNotes } = useNotes();
   const handelChange = (e) => {
     setName(e.target.value);
@@ -24,8 +27,12 @@ function CreateNoteModal({ setModalIsOpen }) {
   };
   const handelCreateGroup = (e) => {
     e.preventDefault();
-    const initials = name.toUpperCase().slice(0, 2);
-    const newName = name
+    if (!name.trim()) {
+      setError("Enter a group name.");
+      return;
+    }
+    const initials = name.trim().toUpperCase().slice(0, 2);
+    const newName = name.trim()
       .split(" ")
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
@@ -35,41 +42,40 @@ function CreateNoteModal({ setModalIsOpen }) {
       initials,
       id: v4(),
     };
-    setNotes((notes) => [...notes, newNote]);
+    try {
+      setNotes(appendItem(GROUPS, newNote));
+    } catch {
+      setError("Could not save the group. Check browser storage and try again.");
+      return;
+    }
     setName("");
-    setSelectedColor("#0047ff");
+    setSelectedColor("#0047FF");
     setModalIsOpen(false);
   };
 
-  function useOutsideAlerter(ref) {
-    useEffect(() => {
-      function handleClickOutside(event) {
-        if (ref.current && !ref.current.contains(event.target)) {
-          setModalIsOpen(false);
-        }
-      }
-      // Bind the event listener
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => {
-        // Unbind the event listener on clean up
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }, [ref]);
-  }
   const wrapperRef = useRef(null);
-  useOutsideAlerter(wrapperRef);
-  return (
-    <>
-      <div className={styles.modal} ref={wrapperRef}>
+  useEffect(() => {
+    const dialog = wrapperRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
-        <p className={styles.heading}>Create New Notes Group</p>
-        
+  return (
+      <dialog className={styles.modal} ref={wrapperRef} aria-labelledby="group-title"
+        onCancel={() => setModalIsOpen(false)}
+        onClick={event => {
+          if (event.target !== wrapperRef.current) return;
+          const rect = event.target.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right ||
+              event.clientY < rect.top || event.clientY > rect.bottom) setModalIsOpen(false);
+        }}>
+        <p className={styles.heading} id="group-title">Create New Notes Group</p>
         <form onSubmit={handelCreateGroup}>
           <div className={styles.groupname}>
             <label htmlFor="groupname">Group name</label>
             <input
               type="text"
-              placeholder="Enter Your Groupe Name..."
+              placeholder="Enter a group name"
               id="groupname"
               value={name}
               onChange={(e) => handelChange(e)}
@@ -77,7 +83,7 @@ function CreateNoteModal({ setModalIsOpen }) {
             />
           </div>
           <div className={styles.color}>
-            <label>Choose colour</label>
+            <span>Choose colour</span>
             <ul>
               {colorList.map((color) => (
                 <ColorCircle
@@ -89,12 +95,16 @@ function CreateNoteModal({ setModalIsOpen }) {
               ))}
             </ul>
           </div>
-          <button className={styles.btn}>Create</button>
+          {error && <p role="alert">{error}</p>}
+          <div className={styles.actions}>
+            <button type="button" className={styles.btn} onClick={() => setModalIsOpen(false)}>Cancel</button>
+            <button className={styles.btn}>Create</button>
+          </div>
         </form>
-      </div>
-      <div className={styles.overlay}></div>
-    </>
+      </dialog>
   );
 }
 
 export default CreateNoteModal;
+
+CreateNoteModal.propTypes = { setModalIsOpen: PropTypes.func.isRequired };

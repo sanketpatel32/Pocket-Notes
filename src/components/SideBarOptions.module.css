@@ -10,6 +10,7 @@
 
 
 .circle{
+    flex-shrink: 0;
     display: flex;
     justify-content: center;
     text-align: center;
@@ -25,6 +26,7 @@
 }
 
 .groupName{
+    overflow-wrap: anywhere;
     font-size: 4vh;
     font-weight: 500;
 }

@@ -1,21 +1,18 @@
 .input {
-  /* position: fixed;
-    bottom: 0; */
-  height: 30vh;
-  width: 80vw;
+  width: 100%;
   background-color: #e8e8e8;
   padding: 1vh;
 }
 .form {
-  position: fixed;
   display: flex;
-  width: 80vw;
+  width: 100%;
 }
 
 .textarea {
-  width: 75vw;
+  flex: 1;
+  min-width: 0;
   resize: none;
-  overflow: none;
+  overflow: auto;
   padding: 1vh;
   font-family: inherit;
   height: 25vh;
@@ -32,6 +29,6 @@
   cursor: pointer;
   z-index: 100;
 }
-img {
+.btn img {
   height: 5vh;
 }

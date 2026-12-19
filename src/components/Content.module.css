@@ -1,6 +1,7 @@
 .container{
     display: flex;
-    border-radius: px solid black;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
     flex-flow: column;
     margin: 1vh;
 }
